@@ -65,7 +65,7 @@ final class Sdk {
         guard let key else { return refuse(.notConfigured, "Call Offerzy.configure before Offerzy.show.") }
         guard WallURL.isKey(key) else { return refuse(.invalidKey, "The placement key isn't one: copy it from your placement in the Offerzy dashboard.") }
         guard let user else { return refuse(.userNotSet, "Call Offerzy.setUser with your user's id before Offerzy.show.") }
-        guard WallURL.isUserId(user) else { return refuse(.invalidUserId, "The user id must be your own id for the user, 1 to 100 characters.") }
+        guard WallURL.isUserId(user) else { return refuse(.invalidUserId, "The user id must be your own id for the user, 1 to 100 characters: not a placeholder such as {USER_ID}, nor null or undefined.") }
 
         if let open = session {
             let starting = !open.opened && Date().timeIntervalSince(open.startedAt) < startWindow

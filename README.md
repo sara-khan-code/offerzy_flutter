@@ -17,7 +17,10 @@ flutter pub add offerzy
 ```
 
 Android needs nothing more: the plugin adds Offerzy's Maven repository
-(`https://cdn.offerzy.io/maven`) to your project itself.
+(`https://cdn.offerzy.io/maven`) to your project itself. If the build fails
+with "Could not find io.offerzy:offerwall", your `android/settings.gradle.kts`
+manages repositories (`PREFER_SETTINGS` or `FAIL_ON_PROJECT_REPOS`): add that
+repository to its `dependencyResolutionManagement` block.
 
 ## Use
 
@@ -40,9 +43,13 @@ await Offerzy.setUser(null);
 Optional, to keep your app up to date:
 
 ```dart
-Offerzy.onClosed.listen((_) => refreshBalance());
-Offerzy.onReward.listen((reward) => showToast('+${reward.amount} ${reward.currency}'));
-Offerzy.onError.listen((error) => debugPrint('${error.code}: ${error.message}'));
+// In your State: keep the subscriptions, and cancel them all in dispose(),
+// or each visit to the screen adds more.
+final subscriptions = [
+  Offerzy.onClosed.listen((_) => refreshBalance()),
+  Offerzy.onReward.listen((reward) => showToast('+${reward.amount} ${reward.currency}')),
+  Offerzy.onError.listen((error) => debugPrint('${error.code}: ${error.message}')),
+];
 ```
 
 **Credit users from your postback, never from `onReward`.** It's a notice for
@@ -69,8 +76,8 @@ Android also `NO_ACTIVITY` and `WEBVIEW_UNAVAILABLE`, on iOS
 
 | Platform | Native SDK |
 |---|---|
-| Android | `io.offerzy:offerwall:0.1.1`, from `https://cdn.offerzy.io/maven` |
-| iOS | Offerzy iOS SDK 0.1.1 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this plugin, with its privacy manifest |
+| Android | `io.offerzy:offerwall:0.1.2`, from `https://cdn.offerzy.io/maven` |
+| iOS | Offerzy iOS SDK 0.1.2 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this plugin, with its privacy manifest |
 
 Don't add the native iOS SDK to the same app as well: this plugin already
 contains it.

@@ -57,7 +57,7 @@ enum OfferzyLogLevel { none, error, info, debug }
 /// The Offerzy offerwall.
 abstract final class Offerzy {
   /// This package's version.
-  static const String version = '0.1.0';
+  static const String version = '0.1.1';
 
   static OfferzyHostApi _api = OfferzyHostApi();
   static Stream<WallEventMessage> Function() _source = wallEvents;

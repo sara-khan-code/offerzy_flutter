@@ -104,6 +104,6 @@ void main() {
   });
 
   test('version is the package version', () {
-    expect(Offerzy.version, '0.1.0');
+    expect(Offerzy.version, '0.1.1');
   });
 }

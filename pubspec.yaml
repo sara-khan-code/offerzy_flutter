@@ -1,6 +1,6 @@
 name: offerzy
 description: "The Offerzy offerwall for Flutter apps: opens your placement's hosted offerwall with Offerzy's Android and iOS SDKs."
-version: 0.1.0
+version: 0.1.1
 homepage: https://documentation.offerzy.io/sdk/flutter
 repository: https://github.com/sara-khan-code/offerzy_flutter
 issue_tracker: https://github.com/sara-khan-code/offerzy_flutter/issues

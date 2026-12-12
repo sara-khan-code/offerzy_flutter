@@ -1,5 +1,5 @@
 group = "io.offerzy.flutter"
-version = "0.1.0"
+version = "0.1.1"
 
 buildscript {
     val kotlinVersion = "2.4.20"
@@ -64,7 +64,7 @@ kotlin {
 
 dependencies {
     // The Offerzy Android SDK this plugin wraps.
-    implementation("io.offerzy:offerwall:0.1.1")
+    implementation("io.offerzy:offerwall:0.1.2")
     // Pigeon runs the async show() in a coroutine on the main thread.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }

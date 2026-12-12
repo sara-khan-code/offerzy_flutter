@@ -11,8 +11,11 @@ enum WallURL {
         set { lock.lock(); current = newValue; lock.unlock() }
     }
 
-    /// The dashboard's placeholder for the user's id, left in by mistake.
-    private static let placeholder = try! NSRegularExpression(pattern: "^\\{?USER_ID\\}?$", options: .caseInsensitive)
+    /// A placeholder for the user's id left in by mistake: {USER_ID}, [USER_ID], USERID, %user_id%, <user-id>…
+    private static let placeholder = try! NSRegularExpression(pattern: "^[{\\[(<%$#]*\\s*USER[_\\- ]?ID\\s*[}\\])>%#]*$", options: .caseInsensitive)
+
+    /// What an app passes when its own value is missing: JavaScript's null and undefined, Objective-C's (null)…
+    private static let notAnId: Set<String> = ["null", "undefined", "nil", "nan", "[object object]", "(null)", "<null>"]
 
     static func isKey(_ key: String) -> Bool {
         !key.isEmpty && key.count <= 100 && !key.contains { $0.isWhitespace || "/?#.".contains($0) }
@@ -20,6 +23,7 @@ enum WallURL {
 
     static func isUserId(_ id: String) -> Bool {
         !id.isEmpty && id.count <= 100 && placeholder.firstMatch(in: id, range: NSRange(id.startIndex..., in: id)) == nil
+            && !notAnId.contains(id.lowercased())
     }
 
     static func make(key: String, userId: String, options: ShowOptions) -> String {
