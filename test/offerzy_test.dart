@@ -103,7 +103,23 @@ void main() {
     }
   });
 
+  test('an unregistered plugin returns false and reports a single actionable error', () async {
+    Offerzy.debugReplaceNative(OfferzyHostApi(), wallEvents);
+    final errors = <OfferzyError>[];
+    final listener = Offerzy.onError.listen(errors.add);
+    addTearDown(listener.cancel);
+    await Offerzy.configure(placementKey: 'ofzy_live_1');
+    await Offerzy.setUser('user-1');
+    expect(await Offerzy.show(), isFalse);
+    await pumpEventQueue();
+    expect(errors.single.code, 'INTERNAL');
+    expect(errors.single.message, contains('rebuild'));
+    expect(errors.single.retryable, isFalse);
+    expect(await Offerzy.isShowing, isFalse);
+    expect(await Offerzy.nativeVersion, isEmpty);
+  });
+
   test('version is the package version', () {
-    expect(Offerzy.version, '0.1.1');
+    expect(Offerzy.version, '0.1.2');
   });
 }

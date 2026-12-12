@@ -1,3 +1,11 @@
+## 0.1.2
+
+- Bundle the iOS SDK and depend on the Android SDK at 0.1.3. Both reject
+  private keys and sample keys locally and explain how to check placement status.
+- Support settings-managed Gradle repositories.
+- Initialize Flutter bindings before connecting. A missing native plugin now
+  makes show() return false with an INTERNAL event explaining how to rebuild.
+
 ## 0.1.1
 
 - Android SDK 0.1.2 and iOS SDK 0.1.2: user ids such as `null`, `undefined`,

@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'offerzy'
-  s.version          = '0.1.1'
+  s.version          = '0.1.2'
   s.summary          = 'Offerzy offerwall for Flutter apps (Android and iOS)'
   s.description      = <<-DESC
 Opens the Offerzy offerwall with the Offerzy iOS SDK, which is compiled into this plugin.

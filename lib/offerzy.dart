@@ -12,6 +12,8 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 
 import 'src/messages.g.dart';
 
@@ -57,60 +59,91 @@ enum OfferzyLogLevel { none, error, info, debug }
 /// The Offerzy offerwall.
 abstract final class Offerzy {
   /// This package's version.
-  static const String version = '0.1.1';
+  static const String version = '0.1.2';
 
   static OfferzyHostApi _api = OfferzyHostApi();
   static Stream<WallEventMessage> Function() _source = wallEvents;
   static StreamSubscription<WallEventMessage>? _subscription;
   static final StreamController<WallEventMessage> _events = StreamController<WallEventMessage>.broadcast();
 
-  /// One native stream, listened to from the first call on, so nothing is missed and the order holds.
-  static void _listen() {
-    _subscription ??= _source().listen(_events.add);
+  static const _missingPlugin =
+      'The Offerzy native plugin is missing. Stop the app, run flutter pub get, then rebuild and relaunch on Android or iOS. Hot reload cannot install a plugin.';
+  static Future<String>? _connection;
+
+  // EventChannel reports a missing plugin as an uncaught Flutter error. Check the host first,
+  // sharing the same handshake across startup calls and subscriptions.
+  static Future<String> _connect() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    final version = await _call(_api.nativeVersion, '');
+    if (version.isNotEmpty) {
+      _subscription = _source().listen(_events.add);
+    } else {
+      debugPrint('[Offerzy] $_missingPlugin');
+    }
+    return version;
   }
 
-  /// The native SDK's version underneath.
-  static Future<String> get nativeVersion => _api.nativeVersion();
+  static Future<T> _call<T>(Future<T> Function() call, T fallback) async {
+    try {
+      return await call();
+    } on MissingPluginException {
+      return fallback;
+    } on PlatformException catch (error) {
+      if (error.code != 'channel-error') rethrow;
+      return fallback;
+    }
+  }
+
+  /// The native SDK's version, or an empty string if the plugin is missing.
+  static Future<String> get nativeVersion => _connection ??= _connect();
+
+  static Future<void> _send(Future<void> Function() call) async {
+    if ((await nativeVersion).isNotEmpty) await _call<void>(call, null);
+  }
 
   /// Sets the placement. Quick, never uses the network, and fine to call again.
-  static Future<void> configure({required String placementKey}) {
-    _listen();
-    return _api.configure(placementKey);
-  }
+  static Future<void> configure({required String placementKey}) => _send(() => _api.configure(placementKey));
 
   /// Your own id for the user: it comes back in postbacks. `null` when they sign out, which closes the wall.
-  static Future<void> setUser(String? userId) {
-    _listen();
-    return _api.setUser(userId);
-  }
+  static Future<void> setUser(String? userId) => _send(() => _api.setUser(userId));
 
   /// Opens the wall, full screen. Completes with `false` when nothing opened; [onError] says why.
   ///
   /// [offerId] opens it at that offer (`ofzy_offer_…`); [sub1] to [sub5] are values of your own,
   /// up to 255 characters each, that come back in postbacks.
-  static Future<bool> show({String? offerId, String? sub1, String? sub2, String? sub3, String? sub4, String? sub5}) {
-    _listen();
+  static Future<bool> show({
+    String? offerId,
+    String? sub1,
+    String? sub2,
+    String? sub3,
+    String? sub4,
+    String? sub5,
+  }) async {
     String? keep(String? value) => value == null || value.isEmpty ? null : value;
-    return _api.show(
-      ShowOptionsMessage(
-        offerId: keep(offerId),
-        sub1: keep(sub1),
-        sub2: keep(sub2),
-        sub3: keep(sub3),
-        sub4: keep(sub4),
-        sub5: keep(sub5),
-      ),
+    final options = ShowOptionsMessage(
+      offerId: keep(offerId),
+      sub1: keep(sub1),
+      sub2: keep(sub2),
+      sub3: keep(sub3),
+      sub4: keep(sub4),
+      sub5: keep(sub5),
     );
+    if ((await nativeVersion).isNotEmpty) {
+      final opened = await _call<bool?>(() => _api.show(options), null);
+      if (opened != null) return opened;
+    }
+    _events.add(WallEventMessage(type: 'error', code: 'INTERNAL', message: _missingPlugin, retryable: false));
+    return false;
   }
 
   /// Closes the wall if it's open.
-  static Future<void> close() => _api.close();
+  static Future<void> close() => _send(_api.close);
 
   /// Whether the wall is open.
-  static Future<bool> get isShowing => _api.isShowing();
+  static Future<bool> get isShowing async => (await nativeVersion).isNotEmpty && await _call(_api.isShowing, false);
 
   /// How much the native SDK logs. [OfferzyLogLevel.error] at first.
-  static Future<void> setLogLevel(OfferzyLogLevel level) => _api.setLogLevel(level.name);
+  static Future<void> setLogLevel(OfferzyLogLevel level) => _send(() => _api.setLogLevel(level.name));
 
   /// The wall's screen is up (its offers may still be loading). Comes once each time it's shown.
   static Stream<void> get onOpened => _of('opened').map((_) {});
@@ -130,7 +163,7 @@ abstract final class Offerzy {
   ).map((e) => OfferzyError(code: e.code ?? 'INTERNAL', message: e.message ?? '', retryable: e.retryable ?? false));
 
   static Stream<WallEventMessage> _of(String type) {
-    _listen();
+    unawaited(nativeVersion);
     return _events.stream.where((e) => e.type == type);
   }
 
@@ -144,6 +177,7 @@ abstract final class Offerzy {
   static void debugReplaceNative(OfferzyHostApi api, Stream<WallEventMessage> Function() events) {
     _subscription?.cancel();
     _subscription = null;
+    _connection = null;
     _api = api;
     _source = events;
   }

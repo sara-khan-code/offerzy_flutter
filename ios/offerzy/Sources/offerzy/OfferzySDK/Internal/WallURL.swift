@@ -18,7 +18,12 @@ enum WallURL {
     private static let notAnId: Set<String> = ["null", "undefined", "nil", "nan", "[object object]", "(null)", "<null>"]
 
     static func isKey(_ key: String) -> Bool {
-        !key.isEmpty && key.count <= 100 && !key.contains { $0.isWhitespace || "/?#.".contains($0) }
+        guard !key.isEmpty, key.count <= 100, !key.contains(where: { $0.isWhitespace || "/?#.".contains($0) }) else { return false }
+        // Older public keys have no standard prefix. Reject known secrets and sample values before making a URL.
+        let normalized = key.lowercased()
+        let samples = ["your_public_key", "your_android_public_key", "your_ios_public_key", "your_private_key"]
+        let secrets = ["ofzy_sk_", "ofzy_api_", "ofzy_pb_"]
+        return !samples.contains(normalized) && !secrets.contains(where: normalized.hasPrefix)
     }
 
     static func isUserId(_ id: String) -> Bool {

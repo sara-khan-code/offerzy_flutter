@@ -63,7 +63,7 @@ final class Sdk {
         guard Thread.isMainThread else { return refuse(.internalError, "Call Offerzy.show on the main thread.") }
         let (key, user) = locked { (key, userId) }
         guard let key else { return refuse(.notConfigured, "Call Offerzy.configure before Offerzy.show.") }
-        guard WallURL.isKey(key) else { return refuse(.invalidKey, "The placement key isn't one: copy it from your placement in the Offerzy dashboard.") }
+        guard WallURL.isKey(key) else { return refuse(.invalidKey, "Copy the public key from Placements → Integrations → Public key. Keep private and API keys on your server.") }
         guard let user else { return refuse(.userNotSet, "Call Offerzy.setUser with your user's id before Offerzy.show.") }
         guard WallURL.isUserId(user) else { return refuse(.invalidUserId, "The user id must be your own id for the user, 1 to 100 characters: not a placeholder such as {USER_ID}, nor null or undefined.") }
 

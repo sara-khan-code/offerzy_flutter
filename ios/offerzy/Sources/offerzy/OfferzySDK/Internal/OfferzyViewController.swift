@@ -308,15 +308,12 @@ final class OfferzyViewController: UIViewController {
             colour = top
             paint(top: top, bottom: below)
         case let .failed(reason, text):
-            let code: OfferzyErrorCode
             if reason == "PLACEMENT_NOT_FOUND" {
-                code = .invalidKey
-            } else if reason == "NETWORK", !Connection.shared.isOnline {
-                code = .offline
-            } else {
-                code = .loadFailed
+                Sdk.shared.fail(.invalidKey, "Check that the placement is Live and copy its public key from Integrations. While in review, test delivery in Postback. (PLACEMENT_NOT_FOUND)")
+                return
             }
-            Sdk.shared.fail(code, "\(text) (\(reason))")
+            let offline = reason == "NETWORK" && !Connection.shared.isOnline
+            Sdk.shared.fail(offline ? .offline : .loadFailed, "\(text) (\(reason))")
         case .reply:
             // Answers to Back, which iPhones don't have.
             break

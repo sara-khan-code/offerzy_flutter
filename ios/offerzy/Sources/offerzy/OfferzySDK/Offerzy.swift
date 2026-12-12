@@ -12,7 +12,7 @@ import UIKit
 @objc(Offerzy)
 public final class Offerzy: NSObject {
     /// The SDK's version. Objective-C: `Offerzy.sdkVersion` (NSObject has its own `version`).
-    @objc(sdkVersion) public static let version = "0.1.2"
+    @objc(sdkVersion) public static let version = "0.1.3"
 
     /// Sets the placement. Quick, never uses the network, and fine to call again. Any thread.
     @objc(configureWithPlacementKey:)

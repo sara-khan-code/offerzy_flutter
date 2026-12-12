@@ -1,5 +1,5 @@
 group = "io.offerzy.flutter"
-version = "0.1.1"
+version = "0.1.2"
 
 buildscript {
     val kotlinVersion = "2.4.20"
@@ -14,14 +14,10 @@ buildscript {
     }
 }
 
-// Offerzy's Android SDK is published at https://cdn.offerzy.io/maven, not on Maven Central: added to
-// every project here so the app needs no change. An app whose settings refuse project repositories
-// (FAIL_ON_PROJECT_REPOS) adds this repository to its own settings.gradle.kts instead.
+// Only extend existing project repositories. Settings-only builds declare the CDN in settings.gradle.kts.
 rootProject.allprojects {
-    repositories {
-        google()
-        mavenCentral()
-        maven {
+    if (!repositories.isEmpty()) {
+        repositories.maven {
             url = uri("https://cdn.offerzy.io/maven")
             content { includeGroup("io.offerzy") }
         }
@@ -64,7 +60,7 @@ kotlin {
 
 dependencies {
     // The Offerzy Android SDK this plugin wraps.
-    implementation("io.offerzy:offerwall:0.1.2")
+    implementation("io.offerzy:offerwall:0.1.3")
     // Pigeon runs the async show() in a coroutine on the main thread.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }

@@ -5,6 +5,7 @@ offerwall full screen with Offerzy's own [Android](https://documentation.offerzy
 and [iOS](https://documentation.offerzy.io/sdk/ios) SDKs underneath. Your
 placement key and your server's postbacks work exactly as they do on the web.
 
+- Flutter 3.32 or newer with Dart 3.8 or newer
 - Android 7.0 (API 24) and iOS 15 or newer
 - Swift Package Manager or CocoaPods on iOS
 
@@ -16,31 +17,66 @@ Full guide: **https://documentation.offerzy.io/sdk/flutter**
 flutter pub add offerzy
 ```
 
-Android needs nothing more: the plugin adds Offerzy's Maven repository
-(`https://cdn.offerzy.io/maven`) to your project itself. If the build fails
-with "Could not find io.offerzy:offerwall", your `android/settings.gradle.kts`
-manages repositories (`PREFER_SETTINGS` or `FAIL_ON_PROJECT_REPOS`): add that
-repository to its `dependencyResolutionManagement` block.
+Rebuild and relaunch the native app after installation. Hot reload cannot
+install a native plugin. If the plugin is missing, stop the app, run `flutter pub get`
+and build it again on Android or iOS.
+
+Android projects using project repositories get the Offerzy repository automatically.
+If you manage repositories in settings, including `PREFER_SETTINGS` and
+`FAIL_ON_PROJECT_REPOS`, add this inside the existing
+`dependencyResolutionManagement.repositories` block in `android/settings.gradle.kts`.
+
+```kotlin
+maven {
+    url = uri("https://cdn.offerzy.io/maven")
+    content { includeGroup("io.offerzy") }
+}
+```
 
 ## Use
 
+Create an Offerwall placement per platform. Copy each **Integrations → Public key**
+and keep private and API keys on your server. The placement must be **Live** to
+load offers. If you get `INVALID_KEY`, check its status first. During review,
+test delivery to a test account under **Postback → Send a test postback**.
+
+Use your existing root widget in place of `MyApp`. Await `onSignedIn` before
+showing the button, including when you restore a session. Call `onSignedOut` at logout.
+
 ```dart
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/widgets.dart';
 import 'package:offerzy/offerzy.dart';
 
-// Once, at launch
-await Offerzy.configure(placementKey: 'your placement’s public key');
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Offerzy.configure(
+    placementKey: Platform.isIOS ? 'YOUR_IOS_PUBLIC_KEY' : 'YOUR_ANDROID_PUBLIC_KEY',
+  );
+  runApp(const MyApp());
+}
 
-// After the user signs in: your own id for them, the {user_id} in your postbacks
-await Offerzy.setUser(account.id);
+StreamSubscription<OfferzyError>? _errors;
 
-// On a button
-await Offerzy.show();
+Future<void> onSignedIn(String userId) async {
+  _errors ??= Offerzy.onError.listen((e) => debugPrint('${e.code}: ${e.message}'));
+  await Offerzy.setUser(userId);
+}
 
-// When they sign out
-await Offerzy.setUser(null);
+// Connect your rewards button with onPressed: openRewards
+Future<void> openRewards() async {
+  await Offerzy.show();
+}
+
+Future<void> onSignedOut() async {
+  await Offerzy.setUser(null);
+  await _errors?.cancel();
+  _errors = null;
+}
 ```
 
-Optional, to keep your app up to date:
+For screen-specific events, manage subscriptions in the screen’s State.
 
 ```dart
 // In your State: keep the subscriptions, and cancel them all in dispose(),
@@ -48,7 +84,6 @@ Optional, to keep your app up to date:
 final subscriptions = [
   Offerzy.onClosed.listen((_) => refreshBalance()),
   Offerzy.onReward.listen((reward) => showToast('+${reward.amount} ${reward.currency}')),
-  Offerzy.onError.listen((error) => debugPrint('${error.code}: ${error.message}')),
 ];
 ```
 
@@ -76,8 +111,8 @@ Android also `NO_ACTIVITY` and `WEBVIEW_UNAVAILABLE`, on iOS
 
 | Platform | Native SDK |
 |---|---|
-| Android | `io.offerzy:offerwall:0.1.2`, from `https://cdn.offerzy.io/maven` |
-| iOS | Offerzy iOS SDK 0.1.2 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this plugin, with its privacy manifest |
+| Android | `io.offerzy:offerwall:0.1.3`, from `https://cdn.offerzy.io/maven` |
+| iOS | Offerzy iOS SDK 0.1.3 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this plugin, with its privacy manifest |
 
 Don't add the native iOS SDK to the same app as well: this plugin already
 contains it.
