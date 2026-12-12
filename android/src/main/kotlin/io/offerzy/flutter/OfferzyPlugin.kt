@@ -50,7 +50,8 @@ class OfferzyPlugin : FlutterPlugin, ActivityAware, OfferzyHostApi {
   }
 
   override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-    Offerzy.setListener(null)
+    // Only this engine's own listener: another engine (an add-to-app host) may have set its own since.
+    Offerzy.removeListener(listener)
     OfferzyHostApi.setUp(binding.binaryMessenger, null)
     sink = null
     context = null
