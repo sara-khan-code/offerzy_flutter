@@ -3,6 +3,12 @@ import UIKit
 /// The Offerzy offerwall for iOS apps.
 ///
 /// ```swift
+/// Offerzy.open(placementKey: "your placement's public key", userId: account.id)  // on a button: one call does it all
+/// ```
+///
+/// Or in steps, when the key and the user are known at different times:
+///
+/// ```swift
 /// Offerzy.configure(placementKey: "your placement's public key")  // once, at launch
 /// Offerzy.setUser(account.id)                                       // after the user signs in
 /// Offerzy.show()                                                    // on a button
@@ -12,7 +18,7 @@ import UIKit
 @objc(Offerzy)
 public final class Offerzy: NSObject {
     /// The SDK's version. Objective-C: `Offerzy.sdkVersion` (NSObject has its own `version`).
-    @objc(sdkVersion) public static let version = "0.1.3"
+    @objc(sdkVersion) public static let version = "0.2.0"
 
     /// Sets the placement. Quick, never uses the network, and fine to call again. Any thread.
     @objc(configureWithPlacementKey:)
@@ -30,6 +36,22 @@ public final class Offerzy: NSObject {
     @objc public static weak var delegate: OfferzyDelegate? {
         get { Sdk.shared.delegate }
         set { Sdk.shared.delegate = newValue }
+    }
+
+    /// Opens the wall for `userId`, full screen, in one call: ``configure(placementKey:)``, ``setUser(_:)``, then
+    /// ``show(from:options:)``. The same key works on iOS, Android and the web. Main thread only.
+    ///
+    /// - Parameters:
+    ///   - placementKey: Your placement's public key (Integrations → Public key).
+    ///   - userId: Your own id for the signed-in user: it comes back in postbacks.
+    ///   - presenter: The view controller to present it from. `nil`: the top-most one of the app's active window.
+    ///   - options: An offer to open it at, and your own values for postbacks.
+    /// - Returns: `false` when nothing opened; ``OfferzyDelegate/offerzyDidFail(_:)`` says why.
+    @discardableResult
+    public static func open(placementKey: String, userId: String, from presenter: UIViewController? = nil, options: ShowOptions = ShowOptions()) -> Bool {
+        configure(placementKey: placementKey)
+        setUser(userId)
+        return show(from: presenter, options: options)
     }
 
     /// Opens the wall, full screen. Main thread only.
@@ -58,6 +80,25 @@ public final class Offerzy: NSObject {
     }
 
     // Objective-C has no default arguments.
+
+    @available(swift, obsoleted: 1)
+    @objc(openWithPlacementKey:userId:)
+    @discardableResult
+    public static func objcOpen(placementKey: String, userId: String) -> Bool { open(placementKey: placementKey, userId: userId) }
+
+    @available(swift, obsoleted: 1)
+    @objc(openWithPlacementKey:userId:from:)
+    @discardableResult
+    public static func objcOpen(placementKey: String, userId: String, from presenter: UIViewController?) -> Bool {
+        open(placementKey: placementKey, userId: userId, from: presenter)
+    }
+
+    @available(swift, obsoleted: 1)
+    @objc(openWithPlacementKey:userId:from:options:)
+    @discardableResult
+    public static func objcOpen(placementKey: String, userId: String, from presenter: UIViewController?, options: ShowOptions) -> Bool {
+        open(placementKey: placementKey, userId: userId, from: presenter, options: options)
+    }
 
     @available(swift, obsoleted: 1)
     @objc(show)

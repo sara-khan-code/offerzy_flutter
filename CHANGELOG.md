@@ -3,6 +3,8 @@
 - `Offerzy.open(placementKey:, userId:)` opens the wall for a user in one call:
   `configure`, `setUser` and `show` together. One Offerwall placement, and its
   one key, works on Android, iOS and the web.
+- Bundle the iOS SDK 0.2.0 and depend on the Android SDK 0.2.0, which have the
+  same one call.
 
 ## 0.1.2
 

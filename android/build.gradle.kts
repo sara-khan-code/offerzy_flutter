@@ -60,7 +60,7 @@ kotlin {
 
 dependencies {
     // The Offerzy Android SDK this plugin wraps.
-    implementation("io.offerzy:offerwall:0.1.3")
+    implementation("io.offerzy:offerwall:0.2.0")
     // Pigeon runs the async show() in a coroutine on the main thread.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }
