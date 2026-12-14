@@ -54,6 +54,13 @@ void main() {
     Offerzy.debugReplaceNative(host, () => native.stream);
   });
 
+  test('open sets the key and the user, then shows, in one call', () async {
+    expect(await Offerzy.open(placementKey: 'ofzy_live_1', userId: 'user-1', offerId: '', sub1: 'home'), isTrue);
+    expect(host.calls, ['configure ofzy_live_1', 'setUser user-1', 'show']);
+    expect(host.shown?.offerId, isNull);
+    expect(host.shown?.sub1, 'home');
+  });
+
   test('calls reach the native SDK as they were made', () async {
     await Offerzy.configure(placementKey: 'ofzy_live_1');
     await Offerzy.setUser('user-1');
@@ -120,6 +127,6 @@ void main() {
   });
 
   test('version is the package version', () {
-    expect(Offerzy.version, '0.1.2');
+    expect(Offerzy.version, '0.2.0');
   });
 }

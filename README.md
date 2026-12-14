@@ -35,38 +35,24 @@ maven {
 
 ## Use
 
-Create an Offerwall placement per platform. Copy each **Integrations → Public key**
-and keep private and API keys on your server. The placement must be **Live** to
+Create an Offerwall placement: one works on Android, iOS and the web. Copy its
+**Integrations → Public key** and keep private and API keys on your server. The placement must be **Live** to
 load offers. If you get `INVALID_KEY`, check its status first. During review,
 test delivery to a test account under **Postback → Send a test postback**.
 
-Use your existing root widget in place of `MyApp`. Await `onSignedIn` before
-showing the button, including when you restore a session. Call `onSignedOut` at logout.
+One call opens the wall for the signed-in user. Call `onSignedOut` at logout.
 
 ```dart
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:offerzy/offerzy.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Offerzy.configure(
-    placementKey: Platform.isIOS ? 'YOUR_IOS_PUBLIC_KEY' : 'YOUR_ANDROID_PUBLIC_KEY',
-  );
-  runApp(const MyApp());
-}
-
 StreamSubscription<OfferzyError>? _errors;
 
-Future<void> onSignedIn(String userId) async {
+// Connect your rewards button with onPressed: () => openRewards(userId)
+Future<void> openRewards(String userId) async {
   _errors ??= Offerzy.onError.listen((e) => debugPrint('${e.code}: ${e.message}'));
-  await Offerzy.setUser(userId);
-}
-
-// Connect your rewards button with onPressed: openRewards
-Future<void> openRewards() async {
-  await Offerzy.show();
+  await Offerzy.open(placementKey: 'YOUR_PUBLIC_KEY', userId: userId);
 }
 
 Future<void> onSignedOut() async {
@@ -75,6 +61,9 @@ Future<void> onSignedOut() async {
   _errors = null;
 }
 ```
+
+`configure`, `setUser` and `show` are there too, for setting the key and the
+user at different times.
 
 For screen-specific events, manage subscriptions in the screen’s State.
 
@@ -93,6 +82,7 @@ the wall is open.
 
 | Call | What it does |
 |---|---|
+| `open(placementKey:, userId:, offerId, sub1 … sub5)` | Opens the wall for that user in one call: `configure`, `setUser`, then `show`. Completes like `show`. |
 | `configure(placementKey:)` | Sets your placement. Never uses the network. |
 | `setUser(userId)` | Your id for the user, up to 100 characters; `null` signs out and closes the wall. |
 | `show({offerId, sub1 … sub5})` | Opens the wall. Completes with `false` when nothing opened; `onError` says why. |

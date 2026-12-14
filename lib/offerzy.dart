@@ -59,7 +59,7 @@ enum OfferzyLogLevel { none, error, info, debug }
 /// The Offerzy offerwall.
 abstract final class Offerzy {
   /// This package's version.
-  static const String version = '0.1.2';
+  static const String version = '0.2.0';
 
   static OfferzyHostApi _api = OfferzyHostApi();
   static Stream<WallEventMessage> Function() _source = wallEvents;
@@ -106,6 +106,24 @@ abstract final class Offerzy {
 
   /// Your own id for the user: it comes back in postbacks. `null` when they sign out, which closes the wall.
   static Future<void> setUser(String? userId) => _send(() => _api.setUser(userId));
+
+  /// Opens the wall for [userId], full screen, in one call: [configure] with [placementKey], [setUser] with
+  /// [userId], then [show]. The same key works on Android, iOS and the web. Completes with `false` when
+  /// nothing opened; [onError] says why.
+  static Future<bool> open({
+    required String placementKey,
+    required String userId,
+    String? offerId,
+    String? sub1,
+    String? sub2,
+    String? sub3,
+    String? sub4,
+    String? sub5,
+  }) async {
+    await configure(placementKey: placementKey);
+    await setUser(userId);
+    return show(offerId: offerId, sub1: sub1, sub2: sub2, sub3: sub3, sub4: sub4, sub5: sub5);
+  }
 
   /// Opens the wall, full screen. Completes with `false` when nothing opened; [onError] says why.
   ///

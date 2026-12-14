@@ -69,8 +69,7 @@ class _ExamplePageState extends State<ExamplePage> {
   }
 
   Future<void> _show() async {
-    await Offerzy.configure(placementKey: _key.text.trim());
-    await Offerzy.show(offerId: _offerId.text.trim(), sub1: 'example');
+    await Offerzy.open(placementKey: _key.text.trim(), userId: userId, offerId: _offerId.text.trim(), sub1: 'example');
   }
 
   @override
