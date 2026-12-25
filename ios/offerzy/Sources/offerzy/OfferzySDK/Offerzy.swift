@@ -18,7 +18,7 @@ import UIKit
 @objc(Offerzy)
 public final class Offerzy: NSObject {
     /// The SDK's version. Objective-C: `Offerzy.sdkVersion` (NSObject has its own `version`).
-    @objc(sdkVersion) public static let version = "0.2.0"
+    @objc(sdkVersion) public static let version = "0.2.1"
 
     /// Sets the placement. Quick, never uses the network, and fine to call again. Any thread.
     @objc(configureWithPlacementKey:)
@@ -54,7 +54,8 @@ public final class Offerzy: NSObject {
         return show(from: presenter, options: options)
     }
 
-    /// Opens the wall, full screen. Main thread only.
+    /// Opens the wall, full screen. Main thread only. While the last one is still closing, the new one opens once
+    /// that one is gone: ``OfferzyDelegate/offerzyDidClose()`` comes first, then ``OfferzyDelegate/offerzyDidOpen()``.
     ///
     /// - Parameters:
     ///   - presenter: The view controller to present it from. `nil`: the top-most one of the app's active window.

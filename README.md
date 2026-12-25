@@ -102,7 +102,7 @@ Android also `NO_ACTIVITY` and `WEBVIEW_UNAVAILABLE`, on iOS
 | Platform | Native SDK |
 |---|---|
 | Android | `io.offerzy:offerwall:0.2.0`, from `https://cdn.offerzy.io/maven` |
-| iOS | Offerzy iOS SDK 0.2.0 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this plugin, with its privacy manifest |
+| iOS | Offerzy iOS SDK 0.2.1 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this plugin, with its privacy manifest |
 
 Don't add the native iOS SDK to the same app as well: this plugin already
 contains it.

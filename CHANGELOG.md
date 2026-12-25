@@ -1,3 +1,14 @@
+## 0.2.1
+
+- Bundle the iOS SDK 0.2.1. Android is unchanged (Android SDK 0.2.0).
+- iOS: when the offerwall's code doesn't load, users see the error screen, with
+  its close button and Try again, instead of an empty page. `onError` says
+  `LOAD_FAILED` once.
+- iOS: opening the offerwall for another user while the last one is still
+  closing now opens it once that one is gone. It used to open nothing.
+- iOS: the status bar stays readable on the error screen when the phone changes
+  between light and dark.
+
 ## 0.2.0
 
 - `Offerzy.open(placementKey:, userId:)` opens the wall for a user in one call:

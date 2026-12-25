@@ -35,7 +35,7 @@ final class OfferzyViewController: UIViewController {
     private var finishing = false
 
     private var tooSlow: DispatchWorkItem?
-    private var showAnyway: DispatchWorkItem?
+    private var tooSilent: DispatchWorkItem?
 
     /// How long the wall gets to load.
     private static let loadTime: TimeInterval = 20
@@ -142,7 +142,7 @@ final class OfferzyViewController: UIViewController {
     private func reveal() {
         guard state == .loading else { return }
         tooSlow?.cancel()
-        showAnyway?.cancel()
+        tooSilent?.cancel()
         state = .showing
         cover.reveal()
     }
@@ -163,7 +163,7 @@ final class OfferzyViewController: UIViewController {
 
     private func dropWeb() {
         tooSlow?.cancel()
-        showAnyway?.cancel()
+        tooSilent?.cancel()
         connected = false
         guard let view = web else { return }
         web = nil
@@ -312,6 +312,9 @@ final class OfferzyViewController: UIViewController {
                 Sdk.shared.fail(.invalidKey, "Check that the placement is Live and copy its public key from Integrations. While in review, test delivery in Postback. (PLACEMENT_NOT_FOUND)")
                 return
             }
+            // Before it's ready: the page came without its code, and this is all it can say. Our own
+            // error screen instead, and the one error with it.
+            if state == .loading, let web { return broke(web, "\(text) (\(reason))") }
             let offline = reason == "NETWORK" && !Connection.shared.isOnline
             Sdk.shared.fail(offline ? .offline : .loadFailed, "\(text) (\(reason))")
         case .reply:
@@ -373,6 +376,9 @@ final class OfferzyViewController: UIViewController {
         if isBeingDismissed || presentingViewController == nil { ended() }
     }
 
+    /// On its way out: still on screen, but only until it has slid away.
+    var isLeaving: Bool { finishing || isBeingDismissed }
+
     /// Closes the wall: the X, the wall's own close, `Offerzy.close()` or another user.
     func finish() {
         guard !finishing else { return }
@@ -410,6 +416,8 @@ final class OfferzyViewController: UIViewController {
 
     private func schemeChanged() {
         send("theme", ["scheme": isDark ? "dark" : "light"])
+        // The wall answers with its own colours; the loading and error screens have only these.
+        if state != .showing { paint(top: Theme.background, bottom: Theme.background) }
     }
 }
 
@@ -442,12 +450,10 @@ extension OfferzyViewController: WKNavigationDelegate, WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        // Up, but not saying so: an old wall. Shown all the same, a moment later.
+        // Up, but not saying so: its code didn't run. The error screen has an X and Try again; the bare page
+        // may have neither. A slow wall isn't cut off: the page only finishes once its code has come.
         if webView === web, state == .loading {
-            schedule(&showAnyway, after: Self.silentTime) { [weak self] in
-                Log.info("The wall loaded without saying so.")
-                self?.reveal()
-            }
+            schedule(&tooSilent, after: Self.silentTime) { [weak self] in self?.failed("The wall loaded without its code.") }
         }
     }
 
